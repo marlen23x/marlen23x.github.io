@@ -18,7 +18,7 @@
 <header class="bar">
   <div class="bar-row">
     <img class="logo" src="assets/icon.jpg" alt="Helicopter Horizon" width="60" height="60" style="object-fit:cover;border-radius:22%">
-    <h1 class="bar-title" id="bar-title">Privacy Policy</h1>
+    <h1 class="bar-title" id="bar-title">Helicopter Horizon</h1>
   </div>
   <nav class="tabs" aria-label="Documents">
     <a class="tab" href="#privacy" data-tab="privacy" data-title="Privacy Policy">Privacy Policy</a>
@@ -63,7 +63,6 @@
       a.setAttribute("aria-current", on ? "page" : "false");
       if (on) t = a.dataset.title;
     });
-    title.textContent = t;
     var target = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
     if (target && target.dataset.doc) window.scrollTo(0, 0);
     else if (target && scroll) target.scrollIntoView();
