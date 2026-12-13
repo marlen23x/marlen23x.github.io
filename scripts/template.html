@@ -13,6 +13,25 @@
 <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
 <script>document.documentElement.classList.add("js")</script>
+<style>
+.bar-ctl { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.langs { display: flex; gap: 6px; padding: 5px; border-radius: 999px; background: rgba(255,255,255,.06); border: 1px solid var(--line); }
+.lang { width: 40px; height: 34px; border-radius: 999px; display: grid; place-items: center; opacity: .55; transition: opacity .15s, background .15s; }
+.lang svg { width: 26px; height: 17px; border-radius: 3px; box-shadow: 0 0 0 1px rgba(255,255,255,.25); display: block; }
+.lang:hover { opacity: .9; }
+.lang.active { opacity: 1; background: radial-gradient(circle at 50% 30%, #2f6688 0%, #1a4058 75%); box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 3px 10px rgba(0,0,0,.4); }
+.synced::before { content: attr(data-label) " " attr(data-synced); }
+html:not(.js) .langs { display: none; }
+.doc h1 { overflow-wrap: break-word; hyphens: auto; }
+@media (max-width: 600px) {
+  .bar-ctl { width: 100%; flex-wrap: nowrap; gap: 8px; }
+  .bar-ctl .tabs { flex: 1; width: auto; min-width: 0; }
+  .bar-ctl .tab { white-space: normal; line-height: 1.2; font-size: 12px; padding: 8px 4px; min-width: 0; display: flex; align-items: center; justify-content: center; }
+  .langs { flex-direction: column; gap: 4px; padding: 4px; border-radius: 18px; }
+  .lang { width: 34px; height: 26px; }
+  .doc h1 { font-size: clamp(26px, 7vw, 46px); }
+}
+</style>
 </head>
 <body>
 <header class="bar">
@@ -20,24 +39,36 @@
     <img class="logo" src="assets/icon.jpg" alt="Helicopter Horizon" width="60" height="60" style="object-fit:cover;border-radius:22%">
     <h1 class="bar-title" id="bar-title">Helicopter Horizon</h1>
   </div>
-  <nav class="tabs" aria-label="Documents">
-    <a class="tab" href="#privacy" data-tab="privacy" data-title="Privacy Policy">Privacy Policy</a>
-    <a class="tab" href="#terms" data-tab="terms" data-title="Terms of Use">Terms of Use</a>
-  </nav>
+  <div class="bar-ctl">
+    <nav class="tabs" aria-label="Documents">
+      <a class="tab" href="#privacy" data-tab="privacy" data-en="Privacy Policy" data-ru="Политика конфиденциальности">Privacy Policy</a>
+      <a class="tab" href="#terms" data-tab="terms" data-en="Terms of Use" data-ru="Пользовательское соглашение">Terms of Use</a>
+    </nav>
+    <div class="langs" role="group" aria-label="Language">
+      <a class="lang" href="#privacy" data-lang="en" title="English" aria-label="English"><svg viewBox="0 0 60 30" aria-hidden="true"><clipPath id="uk-c"><path d="M30,15h30v15zv15h-30zh-30v-15zv-15h30z"/></clipPath><path d="M0,0v30h60v-30z" fill="#012169"/><path d="M0,0 60,30M60,0 0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 60,30M60,0 0,30" clip-path="url(#uk-c)" stroke="#C8102E" stroke-width="4"/><path d="M30,0v30M0,15h60" stroke="#fff" stroke-width="10"/><path d="M30,0v30M0,15h60" stroke="#C8102E" stroke-width="6"/></svg></a>
+      <a class="lang" href="#privacy-ru" data-lang="ru" title="Русский" aria-label="Русский"><svg viewBox="0 0 9 6" aria-hidden="true"><path fill="#fff" d="M0 0h9v2H0z"/><path fill="#0039A6" d="M0 2h9v2H0z"/><path fill="#D52B1E" d="M0 4h9v2H0z"/></svg></a>
+    </div>
+  </div>
 </header>
 
 <main>
-  <section class="doc" id="privacy" data-doc="privacy">
+  <section class="doc" id="privacy" data-doc="privacy" lang="en">
 {{PRIVACY}}
   </section>
-  <section class="doc" id="terms" data-doc="terms">
+  <section class="doc" id="terms" data-doc="terms" lang="en">
 {{TERMS}}
+  </section>
+  <section class="doc" id="privacy-ru" data-doc="privacy-ru" lang="ru">
+{{PRIVACY-RU}}
+  </section>
+  <section class="doc" id="terms-ru" data-doc="terms-ru" lang="ru">
+{{TERMS-RU}}
   </section>
 </main>
 
 <footer class="foot">
   <span>© Helicopter Horizon</span>
-  <span class="synced" data-synced="{{SYNCED}}"></span>
+  <span class="synced" data-synced="{{SYNCED}}" data-label="Updated"></span>
 </footer>
 <a class="totop" href="#top" aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></a>
 
@@ -45,28 +76,45 @@
 (function () {
   var docs = document.querySelectorAll("[data-doc]"),
       tabs = document.querySelectorAll("[data-tab]"),
-      title = document.getElementById("bar-title");
+      langs = document.querySelectorAll("[data-lang]");
+  var DOCS = { privacy: 1, terms: 1, "privacy-ru": 1, "terms-ru": 1 };
   function docFor(hash) {
     var id = (hash || "").replace("#", "");
-    if (!id) return "privacy";
-    if (id === "privacy" || id === "terms") return id;
-    var el = document.getElementById(id);
+    if (DOCS[id]) return id;
+    var el = id && document.getElementById(id);
     var sec = el && el.closest("[data-doc]");
-    return sec ? sec.dataset.doc : "privacy";
+    if (sec) return sec.dataset.doc;
+    return /^ru\b/i.test(navigator.language || "") ? "privacy-ru" : "privacy";
   }
+  window.__hhLang = function () { return /-ru$/.test(docFor(location.hash)) ? "ru" : "en"; };
   function show(scroll) {
-    var cur = docFor(location.hash), t;
+    var cur = docFor(location.hash), ru = /-ru$/.test(cur), type = cur.replace(/-ru$/, ""), sfx = ru ? "-ru" : "";
+    document.documentElement.lang = ru ? "ru" : "en";
     docs.forEach(function (d) { d.hidden = d.dataset.doc !== cur; });
     tabs.forEach(function (a) {
-      var on = a.dataset.tab === cur;
+      var on = a.dataset.tab === type;
       a.classList.toggle("active", on);
       a.setAttribute("aria-current", on ? "page" : "false");
-      if (on) t = a.dataset.title;
+      a.textContent = ru ? a.dataset.ru : a.dataset.en;
+      a.setAttribute("href", "#" + a.dataset.tab + sfx);
     });
+    langs.forEach(function (a) {
+      var on = (a.dataset.lang === "ru") === ru;
+      a.classList.toggle("active", on);
+      a.setAttribute("href", "#" + type + (a.dataset.lang === "ru" ? "-ru" : ""));
+    });
+    var s = document.querySelector(".synced");
+    if (s) {
+      if (!s.dataset.iso) s.dataset.iso = s.dataset.synced;
+      var d = new Date(s.dataset.iso);
+      s.setAttribute("data-label", ru ? "Обновлено" : "Updated");
+      if (!isNaN(d)) s.setAttribute("data-synced", d.toLocaleDateString(ru ? "ru-RU" : "en-US", { year: "numeric", month: "long", day: "numeric" }).replace(/\s?г\.$/, ""));
+    }
     var target = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
     if (target && target.dataset.doc) window.scrollTo(0, 0);
     else if (target && scroll) target.scrollIntoView();
   }
+  window.__hhShow = show;
   window.addEventListener("hashchange", function () { show(true); });
   show(true);
   document.querySelector(".totop").addEventListener("click", function (e) {
@@ -135,17 +183,19 @@
   }
   fetch(API, { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (data) {
     var changed = false;
-    ["privacy", "terms"].forEach(function (k) {
-      var sec = document.querySelector('[data-doc="' + k + '"]');
+    var MAP = { privacy: "privacy", terms: "terms", privacy_ru: "privacy-ru", terms_ru: "terms-ru" };
+    Object.keys(MAP).forEach(function (k) {
+      var sec = document.querySelector('[data-doc="' + MAP[k] + '"]');
       if (!sec || !data[k]) return;
-      var html = convert(data[k], k);
+      var html = convert(data[k], MAP[k]);
       if (norm(html).length < 100 || norm(html) === norm(sec.innerHTML)) return;
       sec.innerHTML = html;
       changed = true;
     });
     if (changed) {
       var s = document.querySelector(".synced");
-      if (s) s.setAttribute("data-synced", new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }));
+      if (s) s.dataset.iso = new Date().toISOString();
+      if (window.__hhShow) window.__hhShow(false);
       if (location.hash.length > 1) { var t = document.getElementById(location.hash.slice(1)); if (t && !t.dataset.doc) t.scrollIntoView(); }
     }
   }).catch(function () { /* keep the saved text */ });
