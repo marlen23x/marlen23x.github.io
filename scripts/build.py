@@ -28,6 +28,16 @@ DOCS = {
         "header": "Условия использования",
         "anchor": "terms",
     },
+    "privacy-policy-ru": {
+        "id": "1W0KtBOifZryQD-Ot1QqzSMZJbh_Apz9_O_JbPBtnfuU",
+        "title": "Политика конфиденциальности",
+        "anchor": "privacy-ru",
+    },
+    "terms-ru": {
+        "id": "1w5Y2Iqf409FjywoTcDNJIOhPGnDKNJxVMy9Pkz3Rx74",
+        "title": "Пользовательское соглашение",
+        "anchor": "terms-ru",
+    },
 }
 
 KEEP_TAGS = {"h1", "h2", "h3", "h4", "h5", "h6", "p", "ul", "ol", "li", "a",
