@@ -22,13 +22,15 @@
 .lang.active { opacity: 1; background: radial-gradient(circle at 50% 30%, #2f6688 0%, #1a4058 75%); box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 3px 10px rgba(0,0,0,.4); }
 .synced::before { content: attr(data-label) " " attr(data-synced); }
 html:not(.js) .langs { display: none; }
+.bar-row { flex: 1 1 100%; }
+.bar-row .langs { margin-left: auto; }
 .doc h1 { overflow-wrap: break-word; hyphens: auto; }
 @media (max-width: 600px) {
   .bar-ctl { width: 100%; flex-wrap: nowrap; gap: 8px; }
   .bar-ctl .tabs { flex: 1; width: auto; min-width: 0; }
   .bar-ctl .tab { white-space: normal; line-height: 1.2; font-size: 12px; padding: 8px 4px; min-width: 0; display: flex; align-items: center; justify-content: center; }
-  .langs { flex-direction: column; gap: 4px; padding: 4px; border-radius: 18px; }
-  .lang { width: 34px; height: 26px; }
+  .langs { gap: 4px; padding: 4px; }
+  .lang { width: 34px; height: 28px; }
   .doc h1 { font-size: clamp(26px, 7vw, 46px); }
 }
 </style>
@@ -38,16 +40,16 @@ html:not(.js) .langs { display: none; }
   <div class="bar-row">
     <img class="logo" src="assets/icon.jpg" alt="Helicopter Horizon" width="60" height="60" style="object-fit:cover;border-radius:22%">
     <h1 class="bar-title" id="bar-title">Helicopter Horizon</h1>
+    <div class="langs" role="group" aria-label="Language">
+      <a class="lang" href="#privacy" data-lang="en" title="English" aria-label="English"><svg viewBox="0 0 60 30" aria-hidden="true"><clipPath id="uk-c"><path d="M30,15h30v15zv15h-30zh-30v-15zv-15h30z"/></clipPath><path d="M0,0v30h60v-30z" fill="#012169"/><path d="M0,0 60,30M60,0 0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 60,30M60,0 0,30" clip-path="url(#uk-c)" stroke="#C8102E" stroke-width="4"/><path d="M30,0v30M0,15h60" stroke="#fff" stroke-width="10"/><path d="M30,0v30M0,15h60" stroke="#C8102E" stroke-width="6"/></svg></a>
+      <a class="lang" href="#privacy-ru" data-lang="ru" title="Русский" aria-label="Русский"><svg viewBox="0 0 9 6" aria-hidden="true"><path fill="#fff" d="M0 0h9v2H0z"/><path fill="#0039A6" d="M0 2h9v2H0z"/><path fill="#D52B1E" d="M0 4h9v2H0z"/></svg></a>
+    </div>
   </div>
   <div class="bar-ctl">
     <nav class="tabs" aria-label="Documents">
       <a class="tab" href="#privacy" data-tab="privacy" data-en="Privacy Policy" data-ru="Политика конфиденциальности">Privacy Policy</a>
       <a class="tab" href="#terms" data-tab="terms" data-en="Terms of Use" data-ru="Пользовательское соглашение">Terms of Use</a>
     </nav>
-    <div class="langs" role="group" aria-label="Language">
-      <a class="lang" href="#privacy" data-lang="en" title="English" aria-label="English"><svg viewBox="0 0 60 30" aria-hidden="true"><clipPath id="uk-c"><path d="M30,15h30v15zv15h-30zh-30v-15zv-15h30z"/></clipPath><path d="M0,0v30h60v-30z" fill="#012169"/><path d="M0,0 60,30M60,0 0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 60,30M60,0 0,30" clip-path="url(#uk-c)" stroke="#C8102E" stroke-width="4"/><path d="M30,0v30M0,15h60" stroke="#fff" stroke-width="10"/><path d="M30,0v30M0,15h60" stroke="#C8102E" stroke-width="6"/></svg></a>
-      <a class="lang" href="#privacy-ru" data-lang="ru" title="Русский" aria-label="Русский"><svg viewBox="0 0 9 6" aria-hidden="true"><path fill="#fff" d="M0 0h9v2H0z"/><path fill="#0039A6" d="M0 2h9v2H0z"/><path fill="#D52B1E" d="M0 4h9v2H0z"/></svg></a>
-    </div>
   </div>
 </header>
 
