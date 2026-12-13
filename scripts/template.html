@@ -17,7 +17,153 @@
 <header class="bar">
   <div class="bar-row">
     <span class="logo" aria-hidden="true">🚁</span>
+    <h1 class="bar-title" id="bar-title"><!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0d1c">
+<title>Helicopter Horizon — Privacy Policy &amp; Terms of Use</title>
+<meta name="description" content="Privacy Policy and Terms of Use for the mobile game Helicopter Horizon.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚁</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script>document.documentElement.classList.add("js")</script>
+</head>
+<body>
+<header class="bar">
+  <div class="bar-row">
+    <span class="logo" aria-hidden="true">🚁</span>
     <h1 class="bar-title" id="bar-title">Политика конфиденциальности</h1>
+  </div>
+  <nav class="tabs" aria-label="Documents">
+    <a class="tab" href="#privacy" data-tab="privacy" data-title="Политика конфиденциальности">Privacy Policy</a>
+    <a class="tab" href="#terms" data-tab="terms" data-title="Условия использования">Terms of Use</a>
+  </nav>
+</header>
+
+<main>
+  <section class="doc" id="privacy" data-doc="privacy">
+{{PRIVACY}}
+  </section>
+  <section class="doc" id="terms" data-doc="terms">
+{{TERMS}}
+  </section>
+</main>
+
+<footer class="foot">
+  <span>© Helicopter Horizon</span>
+  <span class="synced" data-synced="{{SYNCED}}"></span>
+</footer>
+<a class="totop" href="#top" aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></a>
+
+<script>
+(function () {
+  var docs = document.querySelectorAll("[data-doc]"),
+      tabs = document.querySelectorAll("[data-tab]"),
+      title = document.getElementById("bar-title");
+  function docFor(hash) {
+    var id = (hash || "").replace("#", "");
+    if (!id) return "privacy";
+    if (id === "privacy" || id === "terms") return id;
+    var el = document.getElementById(id);
+    var sec = el && el.closest("[data-doc]");
+    return sec ? sec.dataset.doc : "privacy";
+  }
+  function show(scroll) {
+    var cur = docFor(location.hash), t;
+    docs.forEach(function (d) { d.hidden = d.dataset.doc !== cur; });
+    tabs.forEach(function (a) {
+      var on = a.dataset.tab === cur;
+      a.classList.toggle("active", on);
+      a.setAttribute("aria-current", on ? "page" : "false");
+      if (on) t = a.dataset.title;
+    });
+    title.textContent = t;
+    var target = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+    if (target && target.dataset.doc) window.scrollTo(0, 0);
+    else if (target && scroll) target.scrollIntoView();
+  }
+  window.addEventListener("hashchange", function () { show(true); });
+  show(true);
+  document.querySelector(".totop").addEventListener("click", function (e) {
+    e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+})();
+</script>
+<script>
+/* Live text: load the current Google Docs text via Apps Script */
+(function () {
+  var API = "https://script.google.com/macros/s/AKfycbwZv4slgJZmYBo5ewqmAki5LAdM9iCrubz5HiQo_ZGN2nD61UXLdcz7Wh_Dks3CKU8z/exec";
+  if (!API || API.indexOf("http") !== 0) return;
+  var KEEP = {H1:1,H2:1,H3:1,H4:1,H5:1,H6:1,P:1,UL:1,OL:1,LI:1,A:1,STRONG:1,EM:1,U:1,BR:1,TABLE:1,THEAD:1,TBODY:1,TR:1,TD:1,TH:1,HR:1};
+  function formats(doc) {
+    var css = Array.prototype.map.call(doc.querySelectorAll("style"), function (s) { return s.textContent; }).join(" ");
+    var fmt = {}, re = /([^{}]+)\{([^}]*)\}/g, m;
+    while ((m = re.exec(css))) {
+      var body = m[2].replace(/\s/g, ""), f = "";
+      if (/font-weight:(700|bold)/.test(body)) f += "b";
+      if (body.indexOf("font-style:italic") >= 0) f += "i";
+      if (!f) continue;
+      (m[1].match(/\.([\w-]+)/g) || []).forEach(function (c) { c = c.slice(1); fmt[c] = (fmt[c] || "") + f; });
+    }
+    return fmt;
+  }
+  function unwrap(el) { var p = el.parentNode; while (el.firstChild) p.insertBefore(el.firstChild, el); p.removeChild(el); }
+  function convert(raw, prefix) {
+    var doc = new DOMParser().parseFromString(raw, "text/html"), body = doc.body, fmt = formats(doc);
+    ["title", "subtitle"].forEach(function (c) { var e = body.querySelector("." + c); if (e) e.remove(); });
+    Array.prototype.slice.call(body.querySelectorAll("span")).forEach(function (sp) {
+      var f = "";
+      (sp.getAttribute("class") || "").split(/\s+/).forEach(function (c) { f += fmt[c] || ""; });
+      var inner = sp;
+      if (!sp.closest("a")) [["STRONG", "b"], ["EM", "i"]].forEach(function (t) {
+        if (f.indexOf(t[1]) >= 0) { var n = doc.createElement(t[0]); while (inner.firstChild) n.appendChild(inner.firstChild); inner.appendChild(n); inner = n; }
+      });
+      unwrap(sp);
+    });
+    Array.prototype.slice.call(body.querySelectorAll("*")).forEach(function (el) {
+      if (!KEEP[el.tagName]) { unwrap(el); return; }
+      var href = el.tagName === "A" ? el.getAttribute("href") : null;
+      while (el.attributes.length) el.removeAttribute(el.attributes[0].name);
+      if (href) {
+        if (href.indexOf("https://www.google.com/url") === 0) {
+          var q = new URL(href).searchParams.get("q"); if (q) href = q;
+        }
+        if (href.charAt(0) === "#") { unwrap(el); return; }
+        el.setAttribute("href", href);
+        if (/^https?:/.test(href)) { el.setAttribute("target", "_blank"); el.setAttribute("rel", "noopener"); }
+      }
+    });
+    body.querySelectorAll("p,li,h1,h2,h3,h4,h5,h6").forEach(function (el) {
+      if (!el.textContent.trim() && !el.querySelector("br")) el.remove();
+    });
+    var used = {};
+    body.querySelectorAll("h1,h2,h3").forEach(function (h) {
+      var slug = h.textContent.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "section", base = slug, n = 2;
+      while (used[slug]) slug = base + "-" + n++;
+      used[slug] = 1; h.id = prefix + "-" + slug;
+    });
+    return body.innerHTML;
+  }
+  fetch(API, { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (data) {
+    ["privacy", "terms"].forEach(function (k) {
+      var sec = document.querySelector('[data-doc="' + k + '"]');
+      if (!sec || !data[k]) return;
+      var html = convert(data[k], k);
+      if (html.replace(/<[^>]+>/g, "").trim().length > 100) sec.innerHTML = html;
+    });
+    var s = document.querySelector(".synced");
+    if (s) s.setAttribute("data-synced", "live from Google Docs");
+    if (location.hash.length > 1) { var t = document.getElementById(location.hash.slice(1)); if (t && !t.dataset.doc) t.scrollIntoView(); }
+  }).catch(function () { /* keep the saved text */ });
+})();
+</script>
+</body>
+</html>
+</h1>
   </div>
   <nav class="tabs" aria-label="Documents">
     <a class="tab" href="#privacy" data-tab="privacy" data-title="Политика конфиденциальности">Privacy Policy</a>
