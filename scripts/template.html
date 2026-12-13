@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <script>document.documentElement.classList.add("js")</script>
 <style>
-.bar-ctl { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.bar-ctl { display: flex; align-items: center; gap: 12px; flex-wrap: nowrap; }
 .langs { display: flex; gap: 6px; padding: 5px; border-radius: 999px; background: rgba(255,255,255,.06); border: 1px solid var(--line); }
 .lang { width: 40px; height: 34px; border-radius: 999px; display: grid; place-items: center; opacity: .55; transition: opacity .15s, background .15s; }
 .lang svg { width: 26px; height: 17px; border-radius: 3px; box-shadow: 0 0 0 1px rgba(255,255,255,.25); display: block; }
@@ -52,16 +52,16 @@ html:not(.js) .langs { display: none; }
 </header>
 
 <main>
-  <section class="doc" id="privacy" data-doc="privacy" lang="en">
+  <section class="doc" id="doc-privacy" data-doc="privacy" lang="en">
 {{PRIVACY}}
   </section>
-  <section class="doc" id="terms" data-doc="terms" lang="en">
+  <section class="doc" id="doc-terms" data-doc="terms" lang="en">
 {{TERMS}}
   </section>
-  <section class="doc" id="privacy-ru" data-doc="privacy-ru" lang="ru">
+  <section class="doc" id="doc-privacy-ru" data-doc="privacy-ru" lang="ru">
 {{PRIVACY-RU}}
   </section>
-  <section class="doc" id="terms-ru" data-doc="terms-ru" lang="ru">
+  <section class="doc" id="doc-terms-ru" data-doc="terms-ru" lang="ru">
 {{TERMS-RU}}
   </section>
 </main>
@@ -111,8 +111,8 @@ html:not(.js) .langs { display: none; }
       if (!isNaN(d)) s.setAttribute("data-synced", d.toLocaleDateString(ru ? "ru-RU" : "en-US", { year: "numeric", month: "long", day: "numeric" }).replace(/\s?г\.$/, ""));
     }
     var target = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
-    if (target && target.dataset.doc) window.scrollTo(0, 0);
-    else if (target && scroll) target.scrollIntoView();
+    if (!target) { if (scroll) window.scrollTo(0, 0); }
+    else if (scroll) target.scrollIntoView();
   }
   window.__hhShow = show;
   window.addEventListener("hashchange", function () { show(true); });
