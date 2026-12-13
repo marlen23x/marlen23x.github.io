@@ -129,16 +129,25 @@
     });
     return body.innerHTML;
   }
+  function norm(html) {
+    var d = document.createElement("div"); d.innerHTML = html;
+    return d.textContent.replace(/\s+/g, " ").trim();
+  }
   fetch(API, { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (data) {
+    var changed = false;
     ["privacy", "terms"].forEach(function (k) {
       var sec = document.querySelector('[data-doc="' + k + '"]');
       if (!sec || !data[k]) return;
       var html = convert(data[k], k);
-      if (html.replace(/<[^>]+>/g, "").trim().length > 100) sec.innerHTML = html;
+      if (norm(html).length < 100 || norm(html) === norm(sec.innerHTML)) return;
+      sec.innerHTML = html;
+      changed = true;
     });
-    var s = document.querySelector(".synced");
-    if (s) s.setAttribute("data-synced", "live from Google Docs");
-    if (location.hash.length > 1) { var t = document.getElementById(location.hash.slice(1)); if (t && !t.dataset.doc) t.scrollIntoView(); }
+    if (changed) {
+      var s = document.querySelector(".synced");
+      if (s) s.setAttribute("data-synced", new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }));
+      if (location.hash.length > 1) { var t = document.getElementById(location.hash.slice(1)); if (t && !t.dataset.doc) t.scrollIntoView(); }
+    }
   }).catch(function () { /* keep the saved text */ });
 })();
 </script>
