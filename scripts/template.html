@@ -179,6 +179,16 @@ html:not(.js) .langs { display: none; }
     });
     return body.innerHTML;
   }
+  function sig(html) {
+    var d = document.createElement("div"), out = ""; d.innerHTML = html;
+    (function walk(n) {
+      n.childNodes.forEach(function (c) {
+        if (c.nodeType === 3) out += c.nodeValue;
+        else if (c.nodeType === 1) { out += "<" + c.tagName + ">"; walk(c); out += "</" + c.tagName + ">"; }
+      });
+    })(d);
+    return out.replace(/\s+/g, " ").replace(/ ?(<[^>]+>) ?/g, "$1").trim();
+  }
   function norm(html) {
     var d = document.createElement("div"); d.innerHTML = html;
     return d.textContent.replace(/\s+/g, " ").trim();
@@ -190,7 +200,7 @@ html:not(.js) .langs { display: none; }
       var sec = document.querySelector('[data-doc="' + MAP[k] + '"]');
       if (!sec || !data[k]) return;
       var html = convert(data[k], MAP[k]);
-      if (norm(html).length < 100 || norm(html) === norm(sec.innerHTML)) return;
+      if (norm(html).length < 100 || sig(html) === sig(sec.innerHTML)) return;
       sec.innerHTML = html;
       changed = true;
     });
