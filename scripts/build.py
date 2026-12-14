@@ -134,6 +134,23 @@ def convert(raw: str, prefix: str):
                 tag["target"] = "_blank"
                 tag["rel"] = "noopener"
 
+    # plain e-mail addresses -> mailto links (Google Docs drops mailto links on paste; keep every page alike)
+    email_re = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+    for text in list(body.find_all(string=email_re)):
+        if text.find_parent("a"):
+            continue
+        parts, last = [], 0
+        for m in email_re.finditer(text):
+            parts.append(NavigableString(text[last:m.start()]))
+            a = soup.new_tag("a", href="mailto:" + m.group(0))
+            a.string = m.group(0)
+            parts.append(a)
+            last = m.end()
+        parts.append(NavigableString(text[last:]))
+        for piece in parts:
+            text.insert_before(piece)
+        text.extract()
+
     # drop empty blocks
     for tag in body.find_all(["p", "li", "h1", "h2", "h3", "h4", "h5", "h6"]):
         if not tag.get_text(strip=True) and not tag.find("br"):
