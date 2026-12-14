@@ -15,7 +15,7 @@
 <script>document.documentElement.classList.add("js")</script>
 <style>
 .bar-ctl { display: flex; align-items: center; gap: 12px; flex-wrap: nowrap; }
-.langs { display: flex; gap: 6px; padding: 5px; border-radius: 999px; background: rgba(255,255,255,.06); border: 1px solid var(--line); }
+.langs { display: flex; gap: 6px; padding: 5px; border-radius: 999px; background: rgba(255,255,255,.06); border: 1px solid var(--line); cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .lang { width: 40px; height: 34px; border-radius: 999px; display: grid; place-items: center; opacity: .55; transition: opacity .15s, background .15s; }
 .lang svg { width: 26px; height: 17px; border-radius: 3px; box-shadow: 0 0 0 1px rgba(255,255,255,.25); display: block; }
 .lang:hover { opacity: .9; }
@@ -125,6 +125,16 @@ html:not(.js) .langs { display: none; }
   }
   window.__hhShow = show;
   window.addEventListener("hashchange", function () { show(true); });
+  // The whole language pill is one button: a tap anywhere on it (the active flag, the gap, the padding) switches to
+  // the other language; a tap on the inactive flag follows its own link as before.
+  var pill = document.querySelector(".langs");
+  if (pill) pill.addEventListener("click", function (e) {
+    var a = e.target.closest("[data-lang]");
+    if (a && !a.classList.contains("active")) return;
+    e.preventDefault();
+    var other = pill.querySelector("[data-lang]:not(.active)");
+    if (other) location.hash = other.getAttribute("href");
+  });
   show(true);
   document.querySelector(".totop").addEventListener("click", function (e) {
     e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" });
