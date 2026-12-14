@@ -38,6 +38,16 @@ DOCS = {
         "title": "Пользовательское соглашение",
         "anchor": "terms-ru",
     },
+    "delete-data": {
+        "id": "1AJtgghTRmKXnnJfk0CAvR9BVAyIo7l4xqfBHuqmro6I",
+        "title": "Delete Your Data",
+        "anchor": "delete-data",
+    },
+    "delete-data-ru": {
+        "id": "1KutMijzGpIJi_rg_YhtKs9trJT7zTzSDZPgCRLiyd9c",
+        "title": "Удаление данных",
+        "anchor": "delete-data-ru",
+    },
 }
 
 KEEP_TAGS = {"h1", "h2", "h3", "h4", "h5", "h6", "p", "ul", "ol", "li", "a",
