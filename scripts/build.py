@@ -176,15 +176,34 @@ def convert(raw: str, prefix: str):
     return doc_title, subtitle, content, toc
 
 
-def main():
-    local = None
-    if len(sys.argv) > 2 and sys.argv[1] == "--local":
-        local = Path(sys.argv[2])
-    synced = datetime.datetime.now(datetime.timezone.utc).strftime("%B %d, %Y")
-    out = ROOT / "index.html"
+# App Store (iOS) documents: their own texts, separate from the Google Play ones above. Same anchors, so the page
+# works like the main one; published at /appstore/ (Privacy Policy and Terms of Use only, no Delete-data tab).
+IOS_DOCS = {
+    "ios-privacy-policy": {"id": "1D6q1B2n1LSOo-QygvN94pwU7HBUnaazEauk2giT0z_o", "anchor": "privacy"},
+    "ios-terms": {"id": "1J-mcNOp07JOIzq0THO0ZRx99Z9wkd-Z44VrNk_7LebA", "anchor": "terms"},
+    "ios-privacy-policy-ru": {"id": "171_Tum525kgawKjaZ8BNvhjGglAxUSSmFr5HpUhc4BA", "anchor": "privacy-ru"},
+    "ios-terms-ru": {"id": "1TnSKqfLQOd2frzcoHQ31P90C0kameZBHOLtBOrZAwYQ", "anchor": "terms-ru"},
+}
+
+
+def appstore_template(tpl):
+    """The App Store page: the main template without the Delete-data tab, one folder down, no live Google Play text."""
+    tpl = tpl.replace('href="assets/', 'href="../assets/').replace('src="assets/', 'src="../assets/')
+    tpl = re.sub(r'\s*<a class="tab" href="#delete-data"[^\n]*</a>', "", tpl)
+    tpl = re.sub(r'\s*<section class="doc" id="doc-delete-data(-ru)?"[^>]*>\s*\{\{DELETE-DATA(-RU)?\}\}\s*</section>', "", tpl)
+    tpl = tpl.replace("<title>Helicopter Horizon — Privacy Policy &amp; Terms of Use</title>",
+                      "<title>Helicopter Horizon (App Store) — Privacy Policy &amp; Terms of Use</title>")
+    # The live-text service serves the Google Play documents only: the App Store page shows its own synced text.
+    tpl = re.sub(r'var API = "[^"]*";', 'var API = "";', tpl)
+    for left in ("{{DELETE-DATA}}", "{{DELETE-DATA-RU}}", 'href="#delete-data"'):
+        if left in tpl:
+            raise SystemExit("appstore template: delete-data part not removed")
+    return tpl
+
+
+def render(out, tpl, docs, local, synced):
     old = out.read_text(encoding="utf-8") if out.exists() else ""
-    tpl = (ROOT / "scripts" / "template.html").read_text(encoding="utf-8")
-    for key, cfg in DOCS.items():
+    for key, cfg in docs.items():
         try:
             raw = ((local / f"{key}.html").read_text(encoding="utf-8")
                    if local else fetch(cfg["id"]))
@@ -204,11 +223,21 @@ def main():
     new = tpl.replace("{{SYNCED}}", synced)
     strip = lambda s: re.sub(r'data-synced="[^"]*"', "", s)
     if strip(old) != strip(new):
+        out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(new, encoding="utf-8")
-        print("index.html updated")
+        print(f"{out.relative_to(ROOT)} updated")
     else:
-        print("no changes")
+        print(f"{out.relative_to(ROOT)}: no changes")
 
+
+def main():
+    local = None
+    if len(sys.argv) > 2 and sys.argv[1] == "--local":
+        local = Path(sys.argv[2])
+    synced = datetime.datetime.now(datetime.timezone.utc).strftime("%B %d, %Y")
+    tpl = (ROOT / "scripts" / "template.html").read_text(encoding="utf-8")
+    render(ROOT / "index.html", tpl, DOCS, local, synced)                                   # Google Play
+    render(ROOT / "appstore" / "index.html", appstore_template(tpl), IOS_DOCS, local, synced)  # App Store
 
 if __name__ == "__main__":
     main()
